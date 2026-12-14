@@ -98,6 +98,7 @@ textarea{width:100%;min-height:76px;resize:vertical}
 @media (prefers-reduced-motion:no-preference){#toast{transition:opacity .2s}.bar i{transition:width .25s}}
 .bg7{position:fixed;inset:0;margin:auto;z-index:0;width:min(100vw,560px);height:100vh;pointer-events:none}
 .bg7 path{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.12);stroke-width:1.2;stroke-linejoin:round}
+.anim{display:grid;max-width:60%;margin:8px auto 0;border:1px solid var(--line);border-radius:10px;padding:4px}.anim svg{grid-area:1/1;width:100%;height:auto;color:var(--tx)}.anim svg:nth-child(1){animation:fa1 1.6s ease-in-out infinite}.anim svg:nth-child(2){animation:fa2 1.6s ease-in-out infinite}@keyframes fa1{0%,35%{opacity:1}50%,85%{opacity:0}100%{opacity:1}}@keyframes fa2{0%,35%{opacity:0}50%,85%{opacity:1}100%{opacity:0}}
 .imgs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
 .imgs.one{grid-template-columns:1fr;max-width:55%}
 .lnks{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
@@ -153,6 +154,19 @@ textarea{width:100%;min-height:76px;resize:vertical}
 .pfg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .pfg label{font-size:13px;color:var(--mut)}
 .pfg input{width:100%;margin-top:4px;color:var(--tx);background:var(--s1);text-align:center;font-size:16px}
+.sets{margin:8px 0}
+.srow{display:flex;align-items:center;gap:8px;margin:8px 0}
+.sn{flex:1;min-width:0;font-size:14px;line-height:1.5}
+.sn small{display:block;color:var(--mut);font-size:12px}
+.srow input{width:86px;flex:none;text-align:center;color:var(--tx);font-size:16px}
+.sdb{flex:none;width:46px;height:46px;border:2px solid var(--line);border-radius:12px;font-size:22px;line-height:1;color:transparent;display:grid;place-items:center}
+.sdb.on{background:var(--yel);border-color:var(--yel);color:#000}
+.prev{font-size:13px;color:var(--mut);margin:4px 0}
+.sel{width:100%;min-height:44px;margin-top:4px;background:var(--s1);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:15px}
+.sess{margin:10px 0}
+.sess label{font-size:14px}
+.slot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+.slot .sel{width:120px;margin:0}
 </style>
 </head>
 <body>
@@ -368,7 +382,7 @@ var COACH={
   CO('k41','پلانک','3×تا حد توان','core'),
   CO('k42','شکم دستگاه','4×15','core',1)]}
 };
-var CSEQ=['L','U','T','F'],CSLOT=[0,1,3,4];
+var CSEQ=['L','U','T','F'];
 var CSTART={k1:15,k2:15,k3:10,k4:15,k5:10,k6:8,k8:40,k10:30,k11:40,k12:30,k13:20,k14:6,k15:15,k16:35,k17:35,k18:30,k21:10,k22:10,k25:8,k26:15,k27:8,k28:15,k29:15,k30:6,k31:15,k36:20,k37:40,k38:60,k39:25,k42:20};
 function coachInit(){
   Object.keys(CSTART).forEach(function(k){START[k]=CSTART[k];STEP[k]=(CSTART[k]>=30?5:2.5)});
@@ -377,14 +391,16 @@ function coachInit(){
 var SCHED={};
 function coachOn(){return !!(S&&S.settings&&S.settings.coach)}
 function cname(it){var nm=S&&S.settings&&S.settings.names;return (nm&&nm[it.id])||it.n}
+function slots(){var x=S&&S.settings&&S.settings.slots;return (x&&x.length===4)?x:[0,1,3,4]}
 function buildSched(){
   SCHED={};
   if(!coachOn())return;
-  var st=parse(S.settings.start),idx=0,carry=[];
+  var st=parse(S.settings.start),carry=[],sl=slots();
   for(var i=0;i<400;i++){
-    var d=addDays(st,i),id=iso(d),ty=dayOf(id).type;
-    if(wdIdx(d)===0){idx=0;carry=[]}
-    if(CSLOT.indexOf(wdIdx(d))>=0){carry.push(CSEQ[idx%4]);idx++}
+    var d=addDays(st,i),id=iso(d),dd=S.days[id]||EMPTY,ty=dd.type,wi=wdIdx(d);
+    if(wi===0)carry=[];
+    CSEQ.forEach(function(k,j){if(sl[j]===wi)carry.push(k)});
+    if(dd.sess){var px=carry.indexOf(dd.sess);if(px>=0)carry.splice(px,1);continue}
     if(ty==='train'||ty==='match'||ty==='rest')continue;
     if(carry.length)SCHED[id]=carry.shift();
   }
@@ -393,14 +409,15 @@ function coachItems(k){
   return COACH[k].items.map(function(it){return Object.assign({},it,{n:cname(it)})});
 }
 function coachPlan(id){
-  var d=parse(id),day=dayOf(id),ty=day.type,k=SCHED[id],notes=[],title,min,items,counts=true,strength=false;
-  var prev=iso(addDays(d,-1)),moved=false;
-  if(ty==='match'){title='روز مسابقه (باشگاه ندارم)';min=0;items=[];counts=false;notes.push('امروز مسابقه داری و باشگاه نیست. برنامه‌ی باشگاه به نزدیک‌ترین روز بعدی منتقل می‌شود.')}
-  else if(ty==='train'){title='تمرین فوتبال (باشگاه ندارم)';min=0;items=[];counts=false;notes.push('امروز فوتبال داری و باشگاه نمی‌روی. برنامه‌ی باشگاه این روز به فردا منتقل شد.')}
+  var d=parse(id),day=dayOf(id),ty=day.type,k=SCHED[id],notes=[],title,min,items,counts=true,strength=false,ov=day.sess;
+  if(ov==='R'){title='استراحت (بدون باشگاه)';min=0;items=[];counts=false;notes.push('این روز را دستی بدون باشگاه گذاشتی.')}
+  else if(ov&&COACH[ov]){title=COACH[ov].n;min=COACH[ov].min;items=coachItems(ov);strength=true;notes.push('این تمرین را دستی برای این روز انتخاب کردی.')}
+  else if(ty==='match'){title='روز مسابقه (باشگاه ندارم)';min=0;items=[];counts=false;notes.push('امروز مسابقه داری و باشگاه نیست. برنامه‌ی باشگاه به نزدیک‌ترین روز بعدی منتقل می‌شود.')}
+  else if(ty==='train'){title='تمرین فوتبال (باشگاه ندارم)';min=0;items=[];counts=false;notes.push('امروز فوتبال داری و باشگاه نمی‌روی. برنامه‌ی باشگاه این روز به روز بعد منتقل می‌شود.')}
   else if(ty==='rest'){title='استراحت';min=0;items=[];counts=false;notes.push('این روز را استراحت انتخاب کردی. برنامه‌ی باشگاه به روز بعد منتقل می‌شود.')}
   else if(k){
     title=COACH[k].n;min=COACH[k].min;items=coachItems(k);strength=true;
-    if(CSLOT.indexOf(wdIdx(d))<0)notes.push('این تمرین از روزهای قبل (به‌خاطر فوتبال یا استراحت) به امروز منتقل شده است.');
+    if(slots()[CSEQ.indexOf(k)]!==wdIdx(d))notes.push('این تمرین به‌خاطر فوتبال، استراحت یا جابه‌جایی از روز دیگری به امروز منتقل شده است.');
   }else{title='استراحت';min=0;items=[];counts=false}
   return {title:title,min:min,items:items,notes:notes,counts:counts,strength:strength};
 }
@@ -704,7 +721,7 @@ function lastLog(itemId,id){
   var ks=Object.keys(S.days).sort().reverse();
   for(var i=0;i<ks.length;i++){
     var dd=S.days[ks[i]];
-    if(ks[i]<id&&dd.type!=='match'&&dd.type!=='train'&&(weekOf(parse(ks[i]))%4!==0)&&dd.w&&dd.w[itemId]){var n=parseFloat(norm(dd.w[itemId]));if(n>0)return {w:n,done:!!dd.done[itemId]}}
+    if(ks[i]<id&&(coachOn()||(dd.type!=='match'&&dd.type!=='train'&&(weekOf(parse(ks[i]))%4!==0)))&&dd.w&&dd.w[itemId]){var n=parseFloat(norm(dd.w[itemId]));if(n>0)return {w:n,done:!!dd.done[itemId]}}
   }
   return null;
 }
@@ -720,6 +737,7 @@ function sugBase(itemId,id){
   return {kg:rnd(st),step:0,kind:'start',why:'شروع سبک؛ ست آخر باید 2 تکرار ذخیره داشته باشی'};
 }
 function sugFor(itemId,id){
+  if(coachOn())return sugBase(itemId,id);
   var g=sugBase(itemId,id),ty=dayOf(id).type,wkn=weekOf(parse(id));
   if(ty!=='match'&&ty!=='train'&&wkn>=1&&wkn%4===0){var asd=(itemId==='mc3');return {kg:rnd(g.kg*(asd?1.1:0.9)),step:0,kind:'light',why:'هفته سبک برای ریکاوری: حدود 10 درصد کمتر از معمول بزن'}}
   if(ty==='match'||ty==='train'){
@@ -770,6 +788,63 @@ function vCal(){
   h+='</div>';
   return h+vDay(ui.sel);
 }
+
+/* ---------- per-set logging ---------- */
+function setTargets(sx){
+  sx=String(sx||'');
+  var m=sx.match(/^(\d+)\s*[×x]\s*(.*)$/);
+  if(m){var n=parseInt(m[1],10),t=m[2].trim();if(n>=1&&n<=8){var a=[];for(var i=0;i<n;i++)a.push(t);return a}}
+  if(/^\d+(\/\d+)+$/.test(sx))return sx.split('/');
+  return null;
+}
+function setLabel(t){return /^\d+$/.test(t)?t+' تکرار':t}
+function setRec(d,itemId,i){
+  if(!d.sets)d.sets={};
+  var a=d.sets[itemId]||(d.sets[itemId]=[]);
+  while(a.length<=i)a.push({v:'',d:false});
+  return a;
+}
+function syncItem(d,itemId,n,w,upd){
+  var a=(d.sets&&d.sets[itemId])||[],i;
+  if(upd){var all=true;for(i=0;i<n;i++){if(!(a[i]&&a[i].d))all=false}d.done[itemId]=all}
+  if(w){
+    var mx=0;a.forEach(function(x){var f=parseFloat(norm(x.v||''));if(f>mx)mx=f});
+    if(!d.w)d.w={};
+    if(mx>0)d.w[itemId]=String(mx);else delete d.w[itemId];
+  }
+}
+function prevSets(itemId,id,n){
+  var ks=Object.keys(S.days).sort().reverse(),i,dd,a;
+  for(i=0;i<ks.length;i++){
+    if(ks[i]>=id)continue;
+    dd=S.days[ks[i]];
+    a=dd.sets&&dd.sets[itemId];
+    if(a&&a.some(function(x){return x&&String(x.v||'').trim()!==''}))return {id:ks[i],a:a};
+    if(dd.w&&dd.w[itemId]&&!a){var one=[];for(var j=0;j<n;j++)one.push({v:dd.w[itemId],d:false});return {id:ks[i],a:one}}
+  }
+  return null;
+}
+function setsHtml(it,id,day,tg){
+  var rec=(day.sets&&day.sets[it.id])||[],w=!!it.w,n=tg.length,prev=prevSets(it.id,id,n),sg=w?sugFor(it.id,id):null,h='',i;
+  var empty=0;for(i=0;i<n;i++){if(!(rec[i]&&String(rec[i].v||'').trim()!==''))empty++}
+  if(w){
+    var asst=(it.id==='mc3');
+    var tag=sg.kind==='up'?' <span class="up">↑ '+(asst?'کمک را کم کن':'سنگین‌تر بزن')+' ('+(asst?'−':'+')+fa(sg.step)+')</span>':sg.kind==='plan'?' <span class="up">↑ طبق هفته‌ها سنگین‌تر شد</span>':'';
+    h+='<div class="sug">پیشنهاد امروز: <b>'+fa(sg.kg)+'</b> کیلو'+(HINT[it.id]?' ('+HINT[it.id]+')':'')+tag+(empty>0?'<button class="link" data-act="usew" data-id="'+it.id+'" data-n="'+n+'" data-v="'+sg.kg+'">پر کردن ست‌ها</button>':'')+(sg.why?'<div class="exs">'+sg.why+'</div>':'')+'</div>';
+  }
+  if(prev)h+='<div class="prev">دفعه قبل ('+fa(esc(dlabel(prev.id)))+')'+(w?': '+fa(esc(prev.a.slice(0,n).map(function(x){return x&&x.v?x.v:'-'}).join(' ، ')))+' کیلو':'')+'</div>';
+  h+='<div class="sets">';
+  tg.forEach(function(t,k){
+    var r0=rec[k]||{v:'',d:false},pv=(prev&&prev.a[k]&&String(prev.a[k].v||'').trim())?String(prev.a[k].v):'';
+    var ph=w?(pv||String(sg.kg)):pv;
+    var time=/دقیقه|ثانیه|حد توان|ناتوانی/.test(t);
+    var attrs='data-id="'+it.id+'" data-i="'+k+'" data-n="'+n+'" data-w="'+(w?1:0)+'"';
+    h+='<div class="srow"><div class="sn">ست '+fa(k+1)+' ، '+fa(esc(setLabel(t)))+(pv?'<small>دفعه قبل: '+fa(esc(pv))+(w?' کیلو':'')+'</small>':'')+'</div>'
+      +'<input type="text" inputmode="decimal" data-act="sw" '+attrs+' value="'+esc(r0.v||'')+'" placeholder="'+esc(fa(ph?(w?ph+' کیلو':ph):(w?'کیلو':(time?'مدت':'تعداد'))))+'" aria-label="'+(w?'وزنه':'مقدار')+' ست '+fa(k+1)+'">'
+      +'<button class="sdb'+(r0.d?' on':'')+'" data-act="sd" '+attrs+' data-ph="'+esc(ph)+'" role="checkbox" aria-checked="'+!!r0.d+'" aria-label="تایید ست '+fa(k+1)+'">✓</button></div>';
+  });
+  return h+'</div>';
+}
 function vDay(id){
   var d=parse(id),c=cal(),day=dayOf(id),pr=progressOf(id),pl=pr.pl,w=weekOf(d),p=parts(d,c);
   var types=sportOn()?[['none','عادی'],['train','تمرین فوتبال'],['match','مسابقه'],['rest','استراحت']]:[['none','عادی'],['rest','استراحت']];
@@ -779,7 +854,11 @@ function vDay(id){
   h+='<div class="hero"><svg class="pitch" viewBox="0 0 300 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><line x1="150" y1="0" x2="150" y2="160"/><circle cx="150" cy="80" r="46"/><circle cx="150" cy="80" r="3"/></svg>';
   h+='<div class="num">'+fa(p.d)+'</div><div class="hmeta"><b>'+WD[wdIdx(d)]+'</b><span>'+monthName(d,c)+' '+fa(p.y)+'</span><span class="wk">'+fa(weekLabel(w))+'</span></div></div>';
   h+='<div class="seg" role="group" aria-label="نوع این روز">'+types.map(function(t){return '<button data-act="type" data-v="'+t[0]+'" aria-pressed="'+(day.type===t[0])+'">'+t[1]+'</button>'}).join('')+'</div>';
-  h+='<h2>'+fa(esc(pl.title))+'</h2><p class="sub">حدود '+fa(pl.min)+' دقیقه</p>';
+  if(coachOn()){
+    var cs=day.sess||'';
+    h+='<div class="sess"><label>برنامه‌ی باشگاه این روز<select class="sel" data-act="dsess" aria-label="برنامه‌ی باشگاه این روز"><option value="">خودکار</option>'+CSEQ.map(function(k){return '<option value="'+k+'"'+(cs===k?' selected':'')+'>'+fa(esc(COACH[k].n))+'</option>'}).join('')+'<option value="R"'+(cs==='R'?' selected':'')+'>بدون باشگاه</option></select></label><button class="link" data-act="restart">از این روز، چرخه را از روز اول شروع کن</button></div>';
+  }
+  h+='<h2>'+fa(esc(pl.title))+'</h2>'+(pl.min?'<p class="sub">حدود '+fa(pl.min)+' دقیقه</p>':'');
   pl.notes.forEach(function(n){h+='<p class="note">'+fa(esc(n))+'</p>'});
   var upl=upList(id);if(upl.length)h+='<p class="note up">↑ امروز وزنه‌ی '+fa(upl.length)+' حرکت را بیشتر کن. زیر هر حرکت وزنه پیشنهادی نوشته شده.</p>';
   h+='<div class="bar" aria-hidden="true"><i style="width:'+(pr.n?Math.round(pr.dn/pr.n*100):0)+'%"></i></div><p class="sub">'+fa(pr.dn)+' از '+fa(pr.n)+' انجام شد</p>';
@@ -789,7 +868,9 @@ function vDay(id){
     h+='<li class="ex'+(on?' on':'')+'"><button class="chk" data-act="done" data-id="'+it.id+'" role="checkbox" aria-checked="'+on+'" aria-label="'+esc(it.n)+'">✓</button><div class="exb"><div class="exn">'+fa(esc(it.n))+'</div>';
     var meta=[it.s,it.t].filter(Boolean).join(' ، ');
     if(meta)h+='<div class="exs">'+fa(esc(meta))+'</div>';
-    if(it.w){
+    var tg=setTargets(it.s);
+    if(tg){h+=setsHtml(it,id,day,tg)}
+    else if(it.w){
       var sg=sugFor(it.id,id),cur=(day.w&&day.w[it.id])||'',asst=(it.id==='mc3');
       var tag=sg.kind==='up'?' <span class="up">↑ '+(asst?'کمک را کم کن':'سنگین‌تر بزن')+' ('+(asst?'−':'+')+fa(sg.step)+')</span>':sg.kind==='plan'?' <span class="up">↑ طبق هفته‌ها سنگین‌تر شد</span>':'';
       h+='<div class="sug">پیشنهاد امروز: <b>'+fa(sg.kg)+'</b> کیلو'+(HINT[it.id]?' ('+HINT[it.id]+')':'')+tag+(cur===''?'<button class="link" data-act="usew" data-id="'+it.id+'" data-v="'+sg.kg+'">ثبت</button>':'')+(sg.why?'<div class="exs">'+sg.why+'</div>':'')+'</div>';
@@ -814,7 +895,7 @@ function vWeek(){
   h+='<p class="sub">'+fa(weekLabel(weekOf(st)))+'</p><p class="note">دستگاه‌های لازم: '+MACH+'</p>';
   for(var i=0;i<7;i++){
     var d=addDays(st,i),id=iso(d),pl=planFor(id),p=parts(d,c);
-    h+='<section class="wd'+(id===td?' td':'')+'"><button class="wh" data-act="wsel" data-v="'+id+'"><b>'+WD[i]+'، '+fa(p.d)+' '+monthName(d,c)+'</b><span>'+fa(esc(pl.title))+'، حدود '+fa(pl.min)+' دقیقه</span></button><ul class="wi">';
+    h+='<section class="wd'+(id===td?' td':'')+'"><button class="wh" data-act="wsel" data-v="'+id+'"><b>'+WD[i]+'، '+fa(p.d)+' '+monthName(d,c)+'</b><span>'+fa(esc(pl.title))+(pl.min?'، حدود '+fa(pl.min)+' دقیقه':'')+'</span></button><ul class="wi">';
     pl.items.forEach(function(it){
       var ex='';
       if(it.w&&pl.strength){var g=sugFor(it.id,id);ex=fa(g.kg)+' کیلو'+((g.kind==='up'||g.kind==='plan')?' ↑':'')}
@@ -1336,6 +1417,36 @@ function frontSVG(f,fg,acs,acf){
 var BK=function(a,b,c,d){return ['thick',a,b,c,d]};
 var SEATBK=[BK(22,40,25,70),BK(22,73,40,73)];
 var FR={
+ pk:[{hip:[56,66],t:-80,fa:[88,86],hand:[30,84],es:1,props:[['line',24,86,40,86]]},
+      {hip:[56,63],t:-80,fa:[88,86],hand:[30,84],es:1,props:[['line',24,86,40,86]]}],
+ pu:[{hip:[56,62],t:-80,fa:[88,86],hand:[34,84],es:1},
+     {hip:[56,76],t:-80,fa:[88,86],hand:[34,84],es:1}],
+ sp2:[{hip:[56,78],t:-80,fa:[88,86],hand:[32,84],es:1,props:[['line',24,86,40,86]]},
+      {hip:[56,64],t:-80,fa:[88,86],hand:[32,84],es:1,props:[['line',24,86,40,86]]}],
+ ir:[{hip:[52,72],t:-75,fa:[86,86],hand:[32,50],es:1,props:[['line',22,50,42,50],['line',24,50,24,88],['line',40,50,40,88]]},
+     {hip:[52,64],t:-75,fa:[86,86],hand:[32,50],es:1,props:[['line',22,50,42,50],['line',24,50,24,88],['line',40,50,40,88]]}],
+ aw:[{hip:[44,60],t:-8,fa:[68,86],ks:1,hand:[56,84],props:[['circ',58,82,6]]},
+     {hip:[42,76],t:-78,fa:[70,86],ks:1,hand:[22,84],props:[['circ',22,82,6]]}],
+ lrd:[{fv:1,arm:[[9,12],[10,24]],props:[['dot',67,54,3.6],['dot',33,54,3.6]]},
+      {fv:1,arm:[[14,1],[26,-2]],props:[['dot',83,28,3.6],['dot',17,28,3.6]]}],
+ rf:[{hip:[44,58],t:-62,fa:[46,88],hand:[26,72],hold:'db'},
+     {hip:[44,58],t:-62,fa:[46,88],hand:[24,50],hold:'db'}],
+ pp:[{hip:[50,52],t:4,fa:[50,88],hand:[56,34],hold:'db'},
+     {hip:[50,52],t:4,fa:[50,88],hand:[54,8],hold:'db'}],
+ bs:[{hip:[44,52],t:4,fa:[54,88],ba:[22,66],hand:[48,56],hold:'db',props:[['rect',12,68,16,4],['line',16,72,16,88]]},
+     {hip:[46,70],t:4,fa:[64,88],ba:[22,66],hand:[48,74],hold:'db',props:[['rect',12,68,16,4],['line',16,72,16,88]]}],
+ jl:[{hip:[46,72],t:2,fa:[66,88],ba:[26,86],ng:0,hand:[50,76]},
+     {hip:[46,40],t:2,fa:[62,64],ba:[30,66],hand:[50,50],props:[['line',20,88,80,88]]}],
+ wsq:[{hip:[50,50],t:4,fa:[54,88],hand:[58,36],hold:'cab',cab:[92,34]},
+      {hip:[40,62],t:30,fa:[58,88],hand:[58,48],hold:'cab',cab:[92,34]}],
+ ck:[{hip:[46,50],t:0,fa:[46,88],ba:[30,80],hand:[56,36],props:[['line',60,70,94,60],['rect',86,40,8,40]]},
+     {hip:[46,50],t:0,fa:[46,88],ba:[72,70],hand:[56,36],props:[['line',72,70,94,60],['rect',86,40,8,40]]}],
+ lcs:[{hip:[46,50],t:0,fa:[46,88],ba:[40,88],hand:[56,36],props:[['line',44,88,44,88]]},
+      {hip:[46,50],t:0,fa:[46,88],ba:[30,60],bs:1,hand:[56,36]}],
+ ktr:[{hip:[60,76],t:-90,fa:[84,88],hand:[28,60],hold:'db',props:[['rect',34,78,52,4],['line',40,82,40,88],['line',80,82,80,88]]},
+      {hip:[60,76],t:-90,fa:[84,88],hand:[40,52],hold:'db',props:[['rect',34,78,52,4],['line',40,82,40,88],['line',80,82,80,88]]}],
+ gb:[{hip:[58,82],t:-85,fa:[76,88]},
+     {hip:[58,64],t:-128,fa:[78,88]}],
 a3:[{hip:[36,82],t:12,fa:[72,82],ks:-1,hand:[66,60],hold:'cab',cab:[92,62],props:[['rect',26,86,20,3],['rect',75,70,3,18]]},
      {hip:[36,82],t:-8,fa:[72,82],ks:-1,hand:[47,68],hold:'cab',cab:[92,62],props:[['rect',26,86,20,3],['rect',75,70,3,18]]}],
  b3:[{hip:[42,76],t:-10,fa:[66,88],hand:[48,30],hold:'cab',cab:[52,2],props:[['rect',32,80,18,3],['rect',56,64,14,3]]},
@@ -1395,19 +1506,21 @@ a3:[{hip:[36,82],t:12,fa:[72,82],ks:-1,hand:[66,60],hold:'cab',cab:[92,62],props
 };
 
 
-var IMG={ma1:'lp',pw:'lp',ma2:'cp',ma3:'a3',ma4:'lcurl',ma5:'sp',ma8:'dip',ma7:'be',mb1:'sm',mb8:'ib',mb3:'b3',mb4:'b4',mb5:'le',mb6:'b6',mb7:'cc',mb9:'ab',lb:'ab',mc11:'hk',mc2:'pec',mc3:'ap',mc12:'add',ac3:'add',mc13:'abd',mc6:'lr',mc9:'lari',mc8:'calf',lc:'cr',v1:'row',v2:'ell',v3:'step',l1:'tm',w0:'tm',fin:'tm',fl:'tm'};
-var LAB={tm:['گام اول','گام دوم'],ell:['گام اول','گام دوم'],step:['گام اول','گام دوم'],lcurl:['شروع','خم‌کردن زانو'],le:['شروع','باز‌کردن زانو'],pec:['باز','بسته'],add:['باز','بسته'],abd:['بسته','باز'],lr:['پایین','بالا'],be:['پایین','بالا']};
+var IMG={k1:'le',k4:'lp',k38:'lp',k8:'calf',k10:'pec',k11:'cp',k12:'ib',k13:'sp',k16:'b3',k17:'a3',k18:'a3',k26:'cc',k27:'cc',k28:'lari',k29:'b6',k31:'b6',k33:'dip',k35:'ab',k36:'cr',k42:'cr',k37:'sm',k39:'lcurl',k19:'step',k20:'step',k25:'step',k40:'gb',k41:'pk',k34:'sp2',k32:'pu',k7:'ir',k9:'aw',k14:'lrd',k15:'rf',k22:'pp',k24:'bs',k23:'jl',k5:'wsq',k3:'ck',k2:'lcs',k30:'ktr',ma1:'lp',pw:'lp',ma2:'cp',ma3:'a3',ma4:'lcurl',ma5:'sp',ma8:'dip',ma7:'be',mb1:'sm',mb8:'ib',mb3:'b3',mb4:'b4',mb5:'le',mb6:'b6',mb7:'cc',mb9:'ab',lb:'ab',mc11:'hk',mc2:'pec',mc3:'ap',mc12:'add',ac3:'add',mc13:'abd',mc6:'lr',mc9:'lari',mc8:'calf',lc:'cr',v1:'row',v2:'ell',v3:'step',l1:'tm',w0:'tm',fin:'tm',fl:'tm'};
+var LAB={pk:['شروع','نگه‌داشتن'],pu:['بالا','پایین'],sp2:['پایین','بالا'],ir:['پایین','بالا'],aw:['شروع','کشیدن به جلو'],gb:['پایین','بالا'],lrd:['پایین','بالا'],rf:['پایین','بالا'],pp:['شروع','پرس'],bs:['بالا','پایین'],jl:['پایین','پرش'],wsq:['ایستاده','اسکات'],ck:['عقب','جلو'],lcs:['شروع','خم‌کردن زانو'],ktr:['شروع','بالا'],tm:['گام اول','گام دوم'],ell:['گام اول','گام دوم'],step:['گام اول','گام دوم'],lcurl:['شروع','خم‌کردن زانو'],le:['شروع','باز‌کردن زانو'],pec:['باز','بسته'],add:['باز','بسته'],abd:['بسته','باز'],lr:['پایین','بالا'],be:['پایین','بالا']};
 var NOHELP={r1:1,mob10:1,mob:1,m1:1,m2:1,m3:1};
-function hasHelp(it){return !!IMG[it.id]||(!NOHELP[it.id]&&/^(lower|upper|core|cardio)$/.test(it.r))}
+function hasHelp(it){return !!IMG[it.id]||/^k\d+$/.test(it.id)||(!NOHELP[it.id]&&/^(lower|upper|core|cardio)$/.test(it.r))}
+var EN={k1:'single leg extension',k2:'standing leg curl cable',k3:'cable leg kick',k4:'standing cable leg press',k5:'cable walking squat',k6:'cable side lunge dumbbell',k7:'australian pull up inverted row',k8:'seated calf raise',k9:'ab wheel rollout',k10:'pec deck fly',k11:'barbell bench press',k12:'incline barbell bench press',k13:'machine shoulder press',k14:'dumbbell lateral raise',k15:'reverse fly',k16:'wide grip lat pulldown',k17:'barbell bent over row',k18:'t bar row close grip',k19:'step in place',k20:'crossfit step up',k21:'barbell fly',k22:'dumbbell push press',k23:'jumping lunge',k24:'bulgarian split squat jump',k25:'dumbbell step up',k26:'cable biceps curl',k27:'alternating dumbbell curl',k28:'preacher curl machine',k29:'cable triceps pushdown',k30:'lying single arm dumbbell triceps extension',k31:'ez bar reverse grip pushdown',k32:'push up',k33:'bench dip',k34:'side plank',k35:'decline sit up',k36:'cable crunch',k37:'smith machine squat',k38:'leg press shoulder width',k39:'lying leg curl',k40:'glute bridge',k41:'plank',k42:'ab crunch machine'};
 function qOf(it){return 'آموزش '+String(it.n).replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim()+' بدنسازی'}
 function imgPanel(it){
   var fr=FR[IMG[it.id]],h='';
   if(fr){
     var lab=LAB[IMG[it.id]]||(fr.length>1?['شروع','پایان']:['حالت درست']);
+    if(fr.length>1)h+='<div class="anim" aria-label="انیمیشن حرکت">'+figSVG(fr[0])+figSVG(fr[1])+'</div>';
     h+='<div class="imgs'+(fr.length<2?' one':'')+'">'+fr.map(function(f,i){return '<figure>'+figSVG(f)+'<figcaption>'+lab[i]+'</figcaption></figure>'}).join('')+'</div><p class="sub">تصویرها شماتیک‌اند و فقط حالت کلی حرکت را نشان می‌دهند. این بخش بدون اینترنت هم کار می‌کند.</p>';
   }else h+='<p class="sub">برای این حرکت شماتیک ندارم، از لینک‌های زیر استفاده کن.</p>';
-  var q=encodeURIComponent(qOf(it));
-  h+='<div class="lnks"><a class="link" target="_blank" rel="noopener" href="https://www.aparat.com/search/'+q+'">ویدیوی آموزشی در آپارات</a><a class="link" target="_blank" rel="noopener" href="https://www.bing.com/images/search?q='+q+'">تصویرهای حرکت در بینگ</a></div><p class="sub">هر دو لینک بدون فیلترشکن باز می‌شوند ولی به اینترنت نیاز دارند.</p>';
+  var q=encodeURIComponent(qOf(it)),en=EN[it.id],g=encodeURIComponent(en?en+' exercise':qOf(it));
+  h+='<div class="lnks"><a class="link" target="_blank" rel="noopener" href="https://www.bing.com/images/search?q='+g+'&qft=%2Bfilterui%3Aphoto-animatedgif">گیف حرکت (اینترنت)</a><a class="link" target="_blank" rel="noopener" href="https://www.aparat.com/search/'+q+'">ویدیوی آموزشی در آپارات</a><a class="link" target="_blank" rel="noopener" href="https://www.bing.com/images/search?q='+q+'">تصویرهای حرکت در بینگ</a></div><p class="sub">لینک‌ها به اینترنت نیاز دارند.</p>';
   return h;
 }
 function banner(){
@@ -1604,7 +1717,11 @@ function vProfile(){
 }
 function vSet(){
   var h='<h1>تنظیمات</h1>';
-  h+='<div class="sec"><h3>نوع برنامه‌ی باشگاه</h3><div class="seg" role="group" aria-label="نوع برنامه"><button data-act="coach" data-v="1" aria-pressed="'+coachOn()+'">برنامه‌ی مربی من</button><button data-act="coach" data-v="0" aria-pressed="'+(!coachOn())+'">برنامه‌ی خودکار</button></div><p class="mut">در برنامه‌ی مربی: شنبه پا، یکشنبه بالاتنه، سه‌شنبه روز سوم و چهارشنبه روز چهارم. هر روزی که «تمرین فوتبال»، «مسابقه» یا «استراحت» علامت بزنی باشگاه نیست و تمرینش به روز بعد می‌رود.</p></div>';
+  h+='<div class="sec"><h3>نوع برنامه‌ی باشگاه</h3><div class="seg" role="group" aria-label="نوع برنامه"><button data-act="coach" data-v="1" aria-pressed="'+coachOn()+'">برنامه‌ی مربی من</button><button data-act="coach" data-v="0" aria-pressed="'+(!coachOn())+'">برنامه‌ی خودکار</button></div><p class="mut">هر روزی که «تمرین فوتبال»، «مسابقه» یا «استراحت» علامت بزنی باشگاه نیست و تمرینش به روز بعد می‌رود. اگر بیماری یا اتفاقی باعث شد برنامه جابه‌جا شود، روی هر روز می‌توانی برنامه‌اش را دستی عوض کنی.</p></div>';
+  if(coachOn()){
+    var sl0=slots();
+    h+='<div class="sec"><h3>روز هفته‌ی هر تمرین</h3>'+CSEQ.map(function(k,i){return '<label class="slot"><span>'+fa(esc(COACH[k].n))+'</span><select class="sel" data-act="slot" data-i="'+i+'">'+WD.map(function(w,j){return '<option value="'+j+'"'+(sl0[i]===j?' selected':'')+'>'+w+'</option>'}).join('')+'</select></label>'}).join('')+'<div class="fld"><button class="btn ghost" data-act="clearsess">پاک‌کردن همه‌ی جابه‌جایی‌های دستی</button></div></div>';
+  }
   if(coachOn()){
     h+='<div class="sec"><h3>نام حرکت‌ها</h3><p class="mut">هر اسمی را که می‌خواهی عوض کن. بعد از نوشتن، بیرون کادر بزن تا ذخیره شود. برای برگرداندن اسم اصلی، کادر را خالی کن.</p>';
     CSEQ.forEach(function(k){
@@ -1776,7 +1893,31 @@ document.addEventListener('click',function(e){
     var blob=new Blob([JSON.stringify(S)],{type:'application/json'}),l=document.createElement('a');
     l.href=URL.createObjectURL(blob);l.download='football-gym-backup.json';document.body.appendChild(l);l.click();l.remove();S.settings.lastBackup=iso(todayD());persist();render();window.scrollTo(0,y);toast('فایل پشتیبان ساخته شد');
   }
-  else if(a==='usew'){ensure(ui.sel).w[el.dataset.id]=v;persist();render();window.scrollTo(0,y)}
+  else if(a==='usew'){
+    var dw=ensure(ui.sel),scn=el.dataset.n?parseInt(el.dataset.n,10):0;
+    if(scn){var ar5=setRec(dw,el.dataset.id,scn-1);for(var q5=0;q5<scn;q5++){if(!String(ar5[q5].v||'').trim())ar5[q5].v=String(v)}syncItem(dw,el.dataset.id,scn,true,false)}
+    else dw.w[el.dataset.id]=v;
+    persist();render();window.scrollTo(0,y)
+  }
+  else if(a==='sd'){
+    var sid=el.dataset.id,si=parseInt(el.dataset.i,10),sn=parseInt(el.dataset.n,10),sw=el.dataset.w==='1';
+    var dsd=ensure(ui.sel),arr=setRec(dsd,sid,si),rc=arr[si];
+    var inp=document.querySelector('input[data-act="sw"][data-id="'+sid+'"][data-i="'+si+'"]');
+    if(inp&&inp.value.trim())rc.v=norm(inp.value);
+    if(rc.d)rc.d=false;
+    else{if(!String(rc.v||'').trim()&&el.dataset.ph)rc.v=norm(el.dataset.ph);rc.d=true}
+    syncItem(dsd,sid,sn,sw,true);persist();render();window.scrollTo(0,y);
+  }
+  else if(a==='restart'){
+    var st0=parse(ui.sel),n0=0,i0;
+    for(i0=0;i0<14;i0++){var d0=S.days[iso(addDays(st0,i0))];if(d0)delete d0.sess}
+    for(i0=0;i0<21&&n0<4;i0++){var id1=iso(addDays(st0,i0)),t1=dayOf(id1).type;if(t1==='train'||t1==='match'||t1==='rest')continue;ensure(id1).sess=CSEQ[n0];n0++}
+    persist();render();window.scrollTo(0,y);toast('چرخه از این روز، از روز اول شروع شد')
+  }
+  else if(a==='clearsess'){
+    Object.keys(S.days).forEach(function(k){delete S.days[k].sess});
+    persist();render();window.scrollTo(0,y);toast('همه‌ی جابه‌جایی‌های دستی پاک شد')
+  }
   else if(a==='notif'){
     var R2=S.settings.rem;
     if(R2.on){R2.on=false;persist();render();window.scrollTo(0,y);toast('اعلان خاموش شد')}
@@ -1826,7 +1967,22 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){
   var t=e.target;if(!S||!t.dataset)return;
-  if(t.dataset.act==='ren'){if(!S.settings.names)S.settings.names={};var rv=t.value.trim();if(rv)S.settings.names[t.dataset.id]=rv;else delete S.settings.names[t.dataset.id];flush();toast('نام ذخیره شد')}
+  if(t.dataset.act==='sw'){
+    var dsw=ensure(ui.sel),arw=setRec(dsw,t.dataset.id,parseInt(t.dataset.i,10));
+    arw[parseInt(t.dataset.i,10)].v=norm(t.value);
+    syncItem(dsw,t.dataset.id,parseInt(t.dataset.n,10),t.dataset.w==='1',false);persist();
+  }
+  else if(t.dataset.act==='dsess'){
+    var ds2=ensure(ui.sel),yy=window.scrollY;
+    if(t.value)ds2.sess=t.value;else delete ds2.sess;
+    persist();render();window.scrollTo(0,yy);toast('برنامه‌ی این روز عوض شد');
+  }
+  else if(t.dataset.act==='slot'){
+    if(!S.settings.slots||S.settings.slots.length!==4)S.settings.slots=[0,1,3,4];
+    S.settings.slots[parseInt(t.dataset.i,10)]=parseInt(t.value,10);
+    flush();render();toast('روز تمرین عوض شد');
+  }
+  else if(t.dataset.act==='ren'){if(!S.settings.names)S.settings.names={};var rv=t.value.trim();if(rv)S.settings.names[t.dataset.id]=rv;else delete S.settings.names[t.dataset.id];flush();toast('نام ذخیره شد')}
   else if(t.dataset.act==='fontfile'){
     var ff0=t.files&&t.files[0];
     if(ff0){
