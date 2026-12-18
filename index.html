@@ -99,6 +99,7 @@ textarea{width:100%;min-height:76px;resize:vertical}
 .bg7{position:fixed;inset:0;margin:auto;z-index:0;width:min(100vw,560px);height:100vh;pointer-events:none}
 .bg7 path{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.12);stroke-width:1.2;stroke-linejoin:round}
 .anim{display:grid;max-width:60%;margin:8px auto 0;border:1px solid var(--line);border-radius:10px;padding:4px}.anim svg{grid-area:1/1;width:100%;height:auto;color:var(--tx)}.anim svg:nth-child(1){animation:fa1 1.6s ease-in-out infinite}.anim svg:nth-child(2){animation:fa2 1.6s ease-in-out infinite}@keyframes fa1{0%,35%{opacity:1}50%,85%{opacity:0}100%{opacity:1}}@keyframes fa2{0%,35%{opacity:0}50%,85%{opacity:1}100%{opacity:0}}
+#tmr{position:fixed;left:8px;right:8px;bottom:64px;z-index:50;background:var(--bg,#111);border:1px solid var(--yel,#F4C430);border-radius:14px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.6);color:var(--tx,#fff)}#tmr .tn{font-size:13px;color:var(--mut,#aaa);display:flex;justify-content:space-between;gap:8px}#tmr .tt{font-size:40px;text-align:center;font-variant-numeric:tabular-nums;direction:ltr;margin:4px 0}#tmr .tt.end{color:var(--yel,#F4C430)}#tmr .tb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}#tmr button{min-height:40px;padding:0 12px;border:1px solid var(--line,#444);border-radius:10px;background:transparent;color:inherit;font:inherit}#tmr .p{background:var(--yel,#F4C430);color:#000;border-color:transparent}
 .imgs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
 .imgs.one{grid-template-columns:1fr;max-width:55%}
 .lnks{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
@@ -876,6 +877,7 @@ function vDay(id){
       h+='<div class="sug">پیشنهاد امروز: <b>'+fa(sg.kg)+'</b> کیلو'+(HINT[it.id]?' ('+HINT[it.id]+')':'')+tag+(cur===''?'<button class="link" data-act="usew" data-id="'+it.id+'" data-v="'+sg.kg+'">ثبت</button>':'')+(sg.why?'<div class="exs">'+sg.why+'</div>':'')+'</div>';
       h+='<label class="wt">وزنه‌ی امروز <input type="text" inputmode="decimal" data-act="wt" data-id="'+it.id+'" value="'+esc(cur)+'" placeholder="'+(lw?esc(lw):fa(sg.kg))+'"> کیلو'+(lw?' <span>(دفعه قبل '+fa(esc(lw))+')</span>':'')+'</label>';
     }
+    h+='<button class="link tmrb" data-act="tmr" data-id="'+it.id+'" data-n="'+esc(it.n)+'">⏱ کرنومتر</button> ';
     if(hasHelp(it)){h+='<button class="link" data-act="img" data-id="'+it.id+'" aria-expanded="'+!!ui.open[it.id]+'">'+(ui.open[it.id]?'بستن تصویر حرکت':'تصویر حرکت')+'</button>';if(ui.open[it.id])h+=imgPanel(it)}
     h+='</div></li>';
   });
@@ -1520,7 +1522,7 @@ function imgPanel(it){
     h+='<div class="imgs'+(fr.length<2?' one':'')+'">'+fr.map(function(f,i){return '<figure>'+figSVG(f)+'<figcaption>'+lab[i]+'</figcaption></figure>'}).join('')+'</div><p class="sub">تصویرها شماتیک‌اند و فقط حالت کلی حرکت را نشان می‌دهند. این بخش بدون اینترنت هم کار می‌کند.</p>';
   }else h+='<p class="sub">برای این حرکت شماتیک ندارم، از لینک‌های زیر استفاده کن.</p>';
   var q=encodeURIComponent(qOf(it)),en=EN[it.id],g=encodeURIComponent(en?en+' exercise':qOf(it));
-  h+='<div class="lnks"><a class="link" target="_blank" rel="noopener" href="https://www.bing.com/images/search?q='+g+'&qft=%2Bfilterui%3Aphoto-animatedgif">گیف حرکت (اینترنت)</a><a class="link" target="_blank" rel="noopener" href="https://www.aparat.com/search/'+q+'">ویدیوی آموزشی در آپارات</a><a class="link" target="_blank" rel="noopener" href="https://www.bing.com/images/search?q='+q+'">تصویرهای حرکت در بینگ</a></div><p class="sub">لینک‌ها به اینترنت نیاز دارند.</p>';
+  h+='<div class="lnks"><a class="link" target="_blank" rel="noopener" href="https://www.bing.com/images/search?q='+g+'&qft=%2Bfilterui%3Aphoto-animatedgif">گیف حرکت (اینترنت)</a><a class="link" target="_blank" rel="noopener" href="https://www.bing.com/images/search?q='+encodeURIComponent((en||String(it.n))+' machine gym equipment photo')+'">عکس واضح دستگاه (اینترنت)</a><a class="link" target="_blank" rel="noopener" href="https://www.aparat.com/search/'+q+'">ویدیوی آموزشی در آپارات</a><a class="link" target="_blank" rel="noopener" href="https://www.bing.com/images/search?q='+q+'">تصویرهای حرکت در بینگ</a></div><p class="sub">لینک‌ها به اینترنت نیاز دارند.</p>';
   return h;
 }
 function banner(){
@@ -2033,6 +2035,41 @@ window.addEventListener('pagehide',flush);
 })();
 })();
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+
+(function(){
+  var T={name:'',mode:'sw',t0:0,acc:0,run:false,left:0,end:0,iv:null,el:null};
+  function fmt(ms){var x=Math.max(0,Math.round(ms/1000)),m=Math.floor(x/60),r=x%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+  function fx(t){return String(t).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})}
+  function beep(){try{var C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.2;o.start();setTimeout(function(){o.stop();c.close()},500)}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
+  function cur(){return T.mode==='sw'?T.acc+(T.run?Date.now()-T.t0:0):Math.max(0,T.end-Date.now())}
+  function draw(){
+    if(!T.el)return;
+    var v=cur(),d=T.el.querySelector('.tt');
+    if(T.mode==='cd'&&T.run&&v<=0){T.run=false;T.left=0;beep();d.classList.add('end')}
+    d.textContent=fx(fmt(T.mode==='cd'&&!T.run&&T.left?T.left:v));
+    var pb=T.el.querySelector('[data-t="go"]');if(pb)pb.textContent=T.run?'توقف':'شروع';
+  }
+  function open(n){
+    if(!T.el){T.el=document.createElement('div');T.el.id='tmr';document.body.appendChild(T.el);
+      T.el.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;var a=b.dataset.t;
+        if(a==='x'){clearInterval(T.iv);T.run=false;T.el.remove();T.el=null;return}
+        if(a==='go'){
+          if(T.run){T.acc=T.mode==='sw'?cur():0;T.left=T.mode==='cd'?cur():0;T.run=false}
+          else if(T.mode==='sw'){T.t0=Date.now();T.run=true}
+          else{var l=T.left||T.last||60000;T.end=Date.now()+l;T.run=true;T.el.querySelector('.tt').classList.remove('end')}
+        }else if(a==='rs'){T.run=false;T.acc=0;T.left=0;T.el.querySelector('.tt').classList.remove('end');if(T.mode==='cd'){T.end=Date.now()+(T.last||60000);T.left=T.last||60000}}
+        else if(a==='sw'){T.mode='sw';T.run=false;T.acc=0;T.left=0}
+        else if(/^cd/.test(a)){var sec=+a.slice(2);T.mode='cd';T.last=sec*1000;T.left=T.last;T.end=Date.now()+T.last;T.run=true;T.el.querySelector('.tt').classList.remove('end')}
+        draw();
+      });
+      T.iv=setInterval(draw,200);
+    }
+    T.name=n;
+    T.el.innerHTML='<div class="tn"><span>'+fx(String(n).replace(/</g,'&lt;'))+'</span><button data-t="x" aria-label="بستن" style="min-height:28px;padding:0 10px">✕</button></div><div class="tt">۰۰:۰۰</div><div class="tb"><button class="p" data-t="go">شروع</button><button data-t="rs">ریست</button><button data-t="sw">کرنومتر</button></div><div class="tb"><span style="align-self:center;font-size:12px;color:var(--mut,#aaa)">استراحت:</span><button data-t="cd30">۳۰ ثانیه</button><button data-t="cd45">۴۵ ثانیه</button><button data-t="cd60">۶۰ ثانیه</button><button data-t="cd90">۹۰ ثانیه</button></div>';
+    T.mode='sw';T.run=false;T.acc=0;T.left=0;draw();
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-act="tmr"]');if(b){e.stopPropagation();open(b.dataset.n||'')}},true);
+})();
 </script>
 </body>
 </html>
