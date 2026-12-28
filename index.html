@@ -100,6 +100,7 @@ textarea{width:100%;min-height:76px;resize:vertical}
 .bg7 path{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.12);stroke-width:1.2;stroke-linejoin:round}
 .anim{display:grid;max-width:60%;margin:8px auto 0;border:1px solid var(--line);border-radius:10px;padding:4px}.anim svg{grid-area:1/1;width:100%;height:auto;color:var(--tx)}.anim svg:nth-child(1){animation:fa1 1.6s ease-in-out infinite}.anim svg:nth-child(2){animation:fa2 1.6s ease-in-out infinite}@keyframes fa1{0%,35%{opacity:1}50%,85%{opacity:0}100%{opacity:1}}@keyframes fa2{0%,35%{opacity:0}50%,85%{opacity:1}100%{opacity:0}}
 #tmr{position:fixed;left:8px;right:8px;bottom:64px;z-index:50;background:var(--bg,#111);border:1px solid var(--yel,#F4C430);border-radius:14px;padding:10px;box-shadow:0 4px 18px rgba(0,0,0,.6);color:var(--tx,#fff)}#tmr .tn{font-size:13px;color:var(--mut,#aaa);display:flex;justify-content:space-between;gap:8px}#tmr .tt{font-size:40px;text-align:center;font-variant-numeric:tabular-nums;direction:ltr;margin:4px 0}#tmr .tt.end{color:var(--yel,#F4C430)}#tmr .tb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}#tmr button{min-height:40px;padding:0 12px;border:1px solid var(--line,#444);border-radius:10px;background:transparent;color:inherit;font:inherit}#tmr .p{background:var(--yel,#F4C430);color:#000;border-color:transparent}
+.anim.big{max-width:80%;margin:6px auto}#absp{position:fixed;inset:0;z-index:80;background:var(--bg,#111);color:var(--tx,#fff);overflow:auto}#absp .apin{max-width:480px;margin:0 auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px;min-height:100%}#absp .aptop{display:flex;justify-content:space-between;align-items:center}#absp button{min-height:48px;padding:0 16px;border:1px solid var(--line,#444);border-radius:12px;background:transparent;color:inherit;font:inherit}#absp .p{background:var(--yel,#F4C430);color:#000;border-color:transparent;flex:1}#absp .tb{display:flex;gap:8px}#absp .apbar{height:6px;border-radius:3px;background:var(--line,#333);overflow:hidden}#absp .apbar i{display:block;height:100%;background:var(--yel,#F4C430)}#absp .apn{font-size:22px;font-weight:700;text-align:center}#absp .apc{font-size:64px;text-align:center;direction:ltr;font-variant-numeric:tabular-nums;color:var(--yel,#F4C430)}#absp .apx{text-align:center;font-size:13px;color:var(--mut,#aaa)}
 .imgs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
 .imgs.one{grid-template-columns:1fr;max-width:55%}
 .lnks{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
@@ -882,6 +883,7 @@ function vDay(id){
     h+='</div></li>';
   });
   h+='</ul>';
+  h+=absHtml(id,day);
   h+='<div class="red"><h3><i class="cardico"></i>کارت قرمز امروز</h3><ul>';
   (pre?PRE:[]).concat(AVOID.slice(0,4)).forEach(function(x){h+='<li>'+fa(esc(x))+'</li>'});
   var tl=badCount(id);
@@ -1419,6 +1421,54 @@ function frontSVG(f,fg,acs,acf){
 var BK=function(a,b,c,d){return ['thick',a,b,c,d]};
 var SEATBK=[BK(22,40,25,70),BK(22,73,40,73)];
 var FR={
+ q_jj:[{fv:1,kn:7,an:8,arm:[[9,12],[10,24]]},
+       {fv:1,kn:20,an:26,arm:[[12,-8],[17,-20]]}],
+ q_hs:[{hip:[50,52],t:4,fa:[50,88],ba:[62,64],bs:1,hand:[58,44],hand2:[42,44],es:1},
+       {hip:[50,52],t:4,fa:[62,64],ba:[50,88],hand:[42,44],hand2:[58,44],es:1}],
+ q_bk:[{hip:[50,52],t:4,fa:[50,88],ba:[34,64],bs:1,hand:[58,44],hand2:[42,44],es:1},
+       {hip:[50,52],t:4,fa:[34,64],ks:1,ba:[50,88],hand:[42,44],hand2:[58,44],es:1}],
+ q_cac:[{hip:[60,82],t:-90,fa:[78,88],hand:[42,80],hand2:[44,82],es:1},
+        {hip:[60,82],t:-60,fa:[78,88],hand:[44,70],hand2:[46,72],es:1}],
+ q_db:[{hip:[60,84],t:-90,fa:[78,66],ba:[62,54],hand:[38,62],hand2:[36,86],es:1},
+       {hip:[60,84],t:-90,fa:[96,84],ba:[62,54],hand:[14,84],hand2:[38,62],es:1}],
+ q_rot:[{hip:[60,84],t:-90,fa:[94,84],hand:[36,78],es:1},
+        {hip:[60,84],t:-62,fa:[72,56],ba:[94,84],hand:[48,60],es:1}],
+ q_sk:[{fv:1,kn:7,an:8,arm:[[10,10],[12,18]]},
+       {fv:1,kn:7,an:8,arm:[[12,8],[16,16]],props:[['line',40,80,60,80]]}],
+ q_sc:[{hip:[60,84],t:-90,fa:[78,80],hand:[36,78],es:1},
+       {hip:[60,84],t:-72,fa:[74,70],hand:[44,70],es:1}],
+ q_ht:[{hip:[60,84],t:-90,fa:[76,78],hand:[44,86],es:1},
+       {hip:[60,84],t:-80,fa:[76,78],hand:[62,86],es:1}],
+ q_fk:[{hip:[60,84],t:-90,fa:[94,70],ba:[96,82],hand:[36,86],es:1},
+       {hip:[60,84],t:-90,fa:[96,82],ba:[94,70],hand:[36,86],es:1}],
+ q_sbc:[{hip:[50,52],t:4,fa:[50,88],ba:[62,62],bs:1,hand:[44,18],hand2:[40,20],es:1},
+        {hip:[50,52],t:4,fa:[62,62],ba:[50,88],hand:[44,18],hand2:[40,20],es:1}],
+ q_sut:[{hip:[60,84],t:-90,fa:[78,86],hand:[40,76],hand2:[42,78],es:1},
+        {hip:[60,82],t:-12,fa:[78,86],hand:[56,62],hand2:[58,64],es:1}],
+ q_cc:[{hip:[50,82],t:-35,fa:[80,64],hand:[68,60],hand2:[66,62],es:1},
+       {hip:[50,82],t:-72,fa:[82,76],hand:[64,78],hand2:[62,80],es:1}],
+ q_sm:[{hip:[60,84],t:-90,fa:[96,86],hand:[16,86],hand2:[18,84],es:1},
+       {hip:[60,84],t:-80,fa:[96,76],hand:[16,76],hand2:[18,74],es:1}],
+ q_rcl:[{hip:[60,84],t:-90,fa:[60,50],hand:[34,86],es:1},
+        {hip:[58,76],t:-90,fa:[58,40],hand:[34,86],es:1}],
+ q_sl:[{hip:[60,84],t:-90,fa:[96,84],ba:[96,84],hand:[38,70],es:1},
+       {hip:[60,84],t:-90,fa:[96,84],ba:[94,60],hand:[38,70],es:1}],
+ q_cob:[{hip:[64,84],t:-90,fa:[98,86],hand:[30,86],es:1},
+        {hip:[64,84],t:-38,fa:[98,86],hand:[46,86],es:1}],
+ q_lts:[{hip:[60,84],t:-90,fa:[94,84],hand:[36,86],hand2:[40,82],es:1},
+        {hip:[60,84],t:-90,fa:[80,62],ba:[76,66],hand:[36,86],hand2:[40,82],es:1}],
+ sa1:[{hip:[60,82],t:-90,fa:[78,88],hand:[34,80],es:1},
+      {hip:[60,82],t:-60,fa:[78,88],hand:[36,66],es:1}],
+ sa2:[{hip:[60,82],t:-68,fa:[90,70],ba:[68,62],hand:[38,64],hand2:[40,66],es:1},
+      {hip:[60,82],t:-68,fa:[68,62],ba:[90,70],hand:[38,64],hand2:[40,66],es:1}],
+ sa3:[{hip:[60,84],t:-90,fa:[72,62],hand:[34,86],es:1},
+      {hip:[58,76],t:-90,fa:[66,50],hand:[34,86],es:1}],
+ sa4:[{hip:[56,84],t:-90,fa:[92,84],hand:[32,86],es:1},
+      {hip:[56,84],t:-90,fa:[58,48],hand:[32,86],es:1}],
+ sa5:[{hip:[50,80],t:-35,fa:[78,64],hand:[66,58],hand2:[64,60],es:1},
+      {hip:[50,80],t:-35,fa:[78,64],hand:[44,56],hand2:[46,58],es:1}],
+ sa6:[{hip:[56,62],t:-80,fa:[88,86],ba:[66,70],hand:[34,84],es:1},
+      {hip:[56,62],t:-80,fa:[66,70],ba:[88,86],hand:[34,84],es:1}],
  pk:[{hip:[56,66],t:-80,fa:[88,86],hand:[30,84],es:1,props:[['line',24,86,40,86]]},
       {hip:[56,63],t:-80,fa:[88,86],hand:[30,84],es:1,props:[['line',24,86,40,86]]}],
  pu:[{hip:[56,62],t:-80,fa:[88,86],hand:[34,84],es:1},
@@ -1508,20 +1558,109 @@ a3:[{hip:[36,82],t:12,fa:[72,82],ks:-1,hand:[66,60],hold:'cab',cab:[92,62],props
 };
 
 
-var IMG={k1:'le',k4:'lp',k38:'lp',k8:'calf',k10:'pec',k11:'cp',k12:'ib',k13:'sp',k16:'b3',k17:'a3',k18:'a3',k26:'cc',k27:'cc',k28:'lari',k29:'b6',k31:'b6',k33:'dip',k35:'ab',k36:'cr',k42:'cr',k37:'sm',k39:'lcurl',k19:'step',k20:'step',k25:'step',k40:'gb',k41:'pk',k34:'sp2',k32:'pu',k7:'ir',k9:'aw',k14:'lrd',k15:'rf',k22:'pp',k24:'bs',k23:'jl',k5:'wsq',k3:'ck',k2:'lcs',k30:'ktr',ma1:'lp',pw:'lp',ma2:'cp',ma3:'a3',ma4:'lcurl',ma5:'sp',ma8:'dip',ma7:'be',mb1:'sm',mb8:'ib',mb3:'b3',mb4:'b4',mb5:'le',mb6:'b6',mb7:'cc',mb9:'ab',lb:'ab',mc11:'hk',mc2:'pec',mc3:'ap',mc12:'add',ac3:'add',mc13:'abd',mc6:'lr',mc9:'lari',mc8:'calf',lc:'cr',v1:'row',v2:'ell',v3:'step',l1:'tm',w0:'tm',fin:'tm',fl:'tm'};
-var LAB={pk:['شروع','نگه‌داشتن'],pu:['بالا','پایین'],sp2:['پایین','بالا'],ir:['پایین','بالا'],aw:['شروع','کشیدن به جلو'],gb:['پایین','بالا'],lrd:['پایین','بالا'],rf:['پایین','بالا'],pp:['شروع','پرس'],bs:['بالا','پایین'],jl:['پایین','پرش'],wsq:['ایستاده','اسکات'],ck:['عقب','جلو'],lcs:['شروع','خم‌کردن زانو'],ktr:['شروع','بالا'],tm:['گام اول','گام دوم'],ell:['گام اول','گام دوم'],step:['گام اول','گام دوم'],lcurl:['شروع','خم‌کردن زانو'],le:['شروع','باز‌کردن زانو'],pec:['باز','بسته'],add:['باز','بسته'],abd:['بسته','باز'],lr:['پایین','بالا'],be:['پایین','بالا']};
+var IMG={sa1:'sa1',sa2:'sa2',sa3:'sa3',sa4:'sa4',sa5:'sa5',sa6:'sa6',sa7:'pk',k1:'le',k4:'lp',k38:'lp',k8:'calf',k10:'pec',k11:'cp',k12:'ib',k13:'sp',k16:'b3',k17:'a3',k18:'a3',k26:'cc',k27:'cc',k28:'lari',k29:'b6',k31:'b6',k33:'dip',k35:'ab',k36:'cr',k42:'cr',k37:'sm',k39:'lcurl',k19:'step',k20:'step',k25:'step',k40:'gb',k41:'pk',k34:'sp2',k32:'pu',k7:'ir',k9:'aw',k14:'lrd',k15:'rf',k22:'pp',k24:'bs',k23:'jl',k5:'wsq',k3:'ck',k2:'lcs',k30:'ktr',ma1:'lp',pw:'lp',ma2:'cp',ma3:'a3',ma4:'lcurl',ma5:'sp',ma8:'dip',ma7:'be',mb1:'sm',mb8:'ib',mb3:'b3',mb4:'b4',mb5:'le',mb6:'b6',mb7:'cc',mb9:'ab',lb:'ab',mc11:'hk',mc2:'pec',mc3:'ap',mc12:'add',ac3:'add',mc13:'abd',mc6:'lr',mc9:'lari',mc8:'calf',lc:'cr',v1:'row',v2:'ell',v3:'step',l1:'tm',w0:'tm',fin:'tm',fl:'tm'};
+var LAB={sa1:['خوابیده','بالا آمدن'],sa2:['چپ','راست'],sa3:['شروع','بالا آوردن لگن'],sa4:['پایین','بالا'],sa5:['چپ','راست'],sa6:['زانوی راست','زانوی چپ'],pk:['شروع','نگه‌داشتن'],pu:['بالا','پایین'],sp2:['پایین','بالا'],ir:['پایین','بالا'],aw:['شروع','کشیدن به جلو'],gb:['پایین','بالا'],lrd:['پایین','بالا'],rf:['پایین','بالا'],pp:['شروع','پرس'],bs:['بالا','پایین'],jl:['پایین','پرش'],wsq:['ایستاده','اسکات'],ck:['عقب','جلو'],lcs:['شروع','خم‌کردن زانو'],ktr:['شروع','بالا'],tm:['گام اول','گام دوم'],ell:['گام اول','گام دوم'],step:['گام اول','گام دوم'],lcurl:['شروع','خم‌کردن زانو'],le:['شروع','باز‌کردن زانو'],pec:['باز','بسته'],add:['باز','بسته'],abd:['بسته','باز'],lr:['پایین','بالا'],be:['پایین','بالا']};
 var NOHELP={r1:1,mob10:1,mob:1,m1:1,m2:1,m3:1};
+var ABN={jj:['پرش جک','jumping jacks','q_jj'],hs:['زانو بالا (قدم بلند درجا)','high knees','q_hs'],bk:['لگد به باسن','butt kicks','q_bk'],mc:['کوهنورد','mountain climber','sa6'],cac:['کرانچ دست ضربدری','cross arm crunch','q_cac'],db:['دد باگ','dead bug exercise','q_db'],lr:['بالا بردن پا','leg raise','sa4'],rot:['چرخش مایل خوابیده','reclined oblique twist','q_rot'],pl:['پلانک','plank','pk'],sk:['طناب‌زدن بدون طناب','jump rope without rope','q_sk'],scl:['کرانچ پهلو (چپ)','side crunch','q_sc'],scr:['کرانچ پهلو (راست)','side crunch','q_sc'],ht:['لمس پاشنه','heel touch','q_ht'],rc:['کرانچ معکوس','reverse crunch','sa3'],fk:['ضربه‌ی پا (فلاتر کیک)','flutter kicks','q_fk'],sbc:['کرانچ دوچرخه‌ی ایستاده','standing bicycle crunch','q_sbc'],sut:['سیت‌آپ پیچشی','sit up twist','q_sut'],cc:['کرانچ دست‌زدنی','clapping crunch','q_cc'],sm:['سوپرمن','superman exercise','q_sm'],rcl:['کرانچ معکوس با پای بالا','reverse crunch leg raised','q_rcl'],bc:['کرانچ دوچرخه','bicycle crunch','sa2'],bb:['پل باسن','glute bridge','gb'],sll:['بالا بردن پای پهلو (چپ)','side leg raise','q_sl'],slr:['بالا بردن پای پهلو (راست)','side leg raise','q_sl'],cob:['کشش کبرا','cobra stretch','q_cob'],ltl:['کشش چرخشی خوابیده (چپ)','lying twist stretch','q_lts'],ltr:['کشش چرخشی خوابیده (راست)','lying twist stretch','q_lts']};
+var ABP={
+1:{min:11,l:'jj:30s hs:30s mc:24 cac:14 db:20 lr:14 rot:12 pl:30s sk:30s mc:22 cac:12 db:18 lr:12 rot:10 pl:30s cob:30s ltl:30s ltr:30s'},
+2:{min:12,l:'jj:30s bk:30s mc:26 scl:10 scr:10 ht:16 rc:16 fk:30s pl:30s sk:30s mc:24 scl:10 scr:10 ht:14 rc:14 fk:30s pl:30s cob:30s ltl:30s ltr:30s'},
+3:{min:11,l:'jj:30s hs:30s sbc:18 sut:12 cc:16 sm:16 rcl:10 pl:30s sk:30s sbc:18 sut:10 cc:14 sm:14 rcl:10 pl:36s cob:30s ltl:30s ltr:30s'},
+4:{min:12,l:'jj:30s bk:30s mc:26 bc:14 ht:18 lr:14 rot:12 pl:30s sk:30s mc:24 bc:12 ht:16 lr:12 rot:10 pl:36s cob:30s ltl:30s ltr:30s'},
+6:{min:12,l:'jj:30s hs:30s cac:16 db:20 rc:18 sll:10 slr:10 rot:14 pl:30s sk:30s cac:14 db:18 rc:16 sll:10 slr:10 rot:12 pl:40s cob:30s ltl:30s ltr:30s'},
+7:{min:11,l:'jj:30s bk:30s cc:18 sm:18 lr:14 bb:20 rcl:10 pl:30s sk:30s cc:16 sm:16 lr:12 bb:18 rcl:10 pl:40s cob:30s ltl:30s ltr:30s'}
+};
+var ABSEQ=[1,2,3,4,6,7],ABSANCHOR='2026-12-19';
+function absItems(n){
+  var P=ABP[n];if(!P)return [];
+  return P.l.split(' ').map(function(x,i){
+    var a=x.split(':'),B=ABN[a[0]],sec=/s$/.test(a[1]),v=parseInt(a[1],10);
+    return {id:'x'+n+'_'+i,n:B[0],en:B[1],fig:B[2],secs:sec?v:0,reps:sec?0:v,s:sec?v+' ثانیه':'×'+v};
+  });
+}
+function absDays(){var x=S.settings&&S.settings.abdays;return (x&&x.length)?x:[1,3,5]}
+function absHas(day,n){for(var k in (day.done||{}))if(day.done[k]&&k.indexOf('x'+n+'_')===0)return true;return false}
+function absAny(day){for(var k in (day.done||{}))if(day.done[k]&&/^x\d_/.test(k))return true;return false}
+function absSess(id){
+  var day=dayOf(id),ov=day.abs;
+  if(ov==='0')return 0;
+  var d=parse(id),ad=absDays();
+  var cnt=0,a=parse(ABSANCHOR);
+  for(var x=a,g=0;iso(x)<id&&g<800;x=addDays(x,1),g++){
+    var dd=dayOf(iso(x));
+    if(dd.abs!=null&&dd.abs!=='0')continue;
+    if(dd.abs==='0')continue;
+    if(ad.indexOf(wdIdx(x))>=0&&absAny(dd))cnt++;
+  }
+  if(ov)return +ov;
+  if(ad.indexOf(wdIdx(d))<0)return 0;
+  return ABSEQ[cnt%ABSEQ.length];
+}
+function absHtml(id,day){
+  var n=absSess(id),opts='<option value=""'+(day.abs==null?' selected':'')+'>خودکار</option><option value="0"'+(day.abs==='0'?' selected':'')+'>امروز شکم نیست</option>'+[1,2,3,4,6,7].map(function(k){return '<option value="'+k+'"'+(day.abs===String(k)?' selected':'')+'>روز '+fa(k)+'</option>'}).join('');
+  var sel='<label class="sess"><span>برنامه‌ی شکم این روز</span><select class="sel" data-act="dabs" aria-label="برنامه‌ی شکم این روز">'+opts+'</select></label>';
+  if(!n)return '<div class="sec"><h3>برنامه شکم</h3><p class="sub">امروز روز شکم نیست.</p>'+sel+'</div>';
+  var items=absItems(n),dn=items.filter(function(a){return day.done[a.id]}).length,tot=items.reduce(function(a,b){return a+(b.secs||0)},0);
+  var h='<div class="sec"><h3>برنامه شکم، روز '+fa(n)+'</h3><p class="sub">حدود '+fa(ABP[n].min)+' دقیقه، '+fa(items.length)+' حرکت. '+fa(dn)+' از '+fa(items.length)+' انجام شد.</p>'+sel+'<div class="fld"><button class="btn" data-act="absgo" data-n="'+n+'">شروع تمرین مرحله‌به‌مرحله</button></div><ul class="exl">';
+  items.forEach(function(it){
+    var on=!!day.done[it.id];
+    h+='<li class="ex'+(on?' on':'')+'"><button class="chk" data-act="done" data-id="'+it.id+'" role="checkbox" aria-checked="'+on+'" aria-label="'+esc(it.n)+'">✓</button><div class="exb"><div class="exn">'+fa(esc(it.n))+'</div><div class="exs">'+fa(esc(it.s))+'</div>';
+    if(it.secs)h+='<button class="link tmrb" data-act="abscd" data-n="'+esc(it.n)+'" data-s="'+it.secs+'">⏱ شروع '+fa(it.secs)+' ثانیه</button> ';
+    h+='<button class="link" data-act="img" data-id="'+it.id+'" aria-expanded="'+!!ui.open[it.id]+'">'+(ui.open[it.id]?'بستن تصویر حرکت':'تصویر حرکت')+'</button>';
+    if(ui.open[it.id])h+=imgPanel(it);
+    h+='</div></li>';
+  });
+  return h+'</ul></div>';
+}
+var ABPL={el:null,items:[],i:0,iv:null,left:0,n:0};
+function absPlay(n){
+  var items=absItems(n);if(!items.length)return;
+  var P=ABPL;P.items=items;P.i=0;P.n=n;
+  if(!P.el){P.el=document.createElement('div');P.el.id='absp';document.body.appendChild(P.el);
+    P.el.addEventListener('click',function(e){var b=e.target.closest('[data-p]');if(!b)return;var a=b.dataset.p;
+      if(a==='x'){absStop();return}
+      if(a==='nx')absStep(1);else if(a==='pv')absStep(-1);
+    });
+  }
+  absShow();
+}
+function absStop(){clearInterval(ABPL.iv);if(ABPL.el){ABPL.el.remove();ABPL.el=null}}
+function absStep(d){
+  var P=ABPL;P.i+=d;
+  if(P.i<0)P.i=0;
+  if(P.i>=P.items.length){
+    var day=ensure(ui.sel);P.items.forEach(function(it){day.done[it.id]=true});persist();absStop();render();toast('تمرین شکم تمام شد، آفرین');return;
+  }
+  absShow();
+}
+function absBeep(){try{var C=window.AudioContext||window.webkitAudioContext,c=new C(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.2;o.start();setTimeout(function(){o.stop();c.close()},350)}catch(e){}try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+function absShow(){
+  var P=ABPL,it=P.items[P.i],fr=FR[it.fig],day=ensure(ui.sel);
+  clearInterval(P.iv);
+  var nx=P.items[P.i+1];
+  var h='<div class="apin"><div class="aptop"><span>'+fa(P.i+1)+' از '+fa(P.items.length)+'</span><button data-p="x" aria-label="بستن">✕</button></div><div class="apbar"><i style="width:'+Math.round((P.i)/P.items.length*100)+'%"></i></div>';
+  h+='<div class="apn">'+fa(esc(it.n))+'</div>';
+  if(fr&&fr.length>1)h+='<div class="anim big">'+figSVG(fr[0])+figSVG(fr[1])+'</div>';else if(fr)h+='<div class="anim big">'+figSVG(fr[0])+'</div>';
+  h+='<div class="apc" id="apc">'+(it.secs?fa(it.secs):'×'+fa(it.reps))+'</div>';
+  h+='<div class="tb"><button data-p="pv">قبلی</button><button class="p" data-p="nx">'+(it.secs?'رد شدن':'انجام شد، بعدی')+'</button></div>';
+  h+='<div class="apx">'+(nx?'بعدی: '+fa(esc(nx.n))+' ('+fa(esc(nx.s))+')':'آخرین حرکت')+'</div></div>';
+  P.el.innerHTML=h;
+  if(it.secs){
+    P.left=it.secs;var c=document.getElementById('apc');
+    P.iv=setInterval(function(){P.left--;if(c)c.textContent=fa(Math.max(0,P.left));if(P.left<=3&&P.left>0)absBeep();if(P.left<=0){clearInterval(P.iv);absBeep();absStep(1)}},1000);
+  }
+}
 function hasHelp(it){return !!IMG[it.id]||/^k\d+$/.test(it.id)||(!NOHELP[it.id]&&/^(lower|upper|core|cardio)$/.test(it.r))}
-var EN={k1:'single leg extension',k2:'standing leg curl cable',k3:'cable leg kick',k4:'standing cable leg press',k5:'cable walking squat',k6:'cable side lunge dumbbell',k7:'australian pull up inverted row',k8:'seated calf raise',k9:'ab wheel rollout',k10:'pec deck fly',k11:'barbell bench press',k12:'incline barbell bench press',k13:'machine shoulder press',k14:'dumbbell lateral raise',k15:'reverse fly',k16:'wide grip lat pulldown',k17:'barbell bent over row',k18:'t bar row close grip',k19:'step in place',k20:'crossfit step up',k21:'barbell fly',k22:'dumbbell push press',k23:'jumping lunge',k24:'bulgarian split squat jump',k25:'dumbbell step up',k26:'cable biceps curl',k27:'alternating dumbbell curl',k28:'preacher curl machine',k29:'cable triceps pushdown',k30:'lying single arm dumbbell triceps extension',k31:'ez bar reverse grip pushdown',k32:'push up',k33:'bench dip',k34:'side plank',k35:'decline sit up',k36:'cable crunch',k37:'smith machine squat',k38:'leg press shoulder width',k39:'lying leg curl',k40:'glute bridge',k41:'plank',k42:'ab crunch machine'};
+var EN={sa1:'crunch',sa2:'bicycle crunch',sa3:'reverse crunch',sa4:'lying leg raise',sa5:'russian twist',sa6:'mountain climber',sa7:'plank',k1:'single leg extension',k2:'standing leg curl cable',k3:'cable leg kick',k4:'standing cable leg press',k5:'cable walking squat',k6:'cable side lunge dumbbell',k7:'australian pull up inverted row',k8:'seated calf raise',k9:'ab wheel rollout',k10:'pec deck fly',k11:'barbell bench press',k12:'incline barbell bench press',k13:'machine shoulder press',k14:'dumbbell lateral raise',k15:'reverse fly',k16:'wide grip lat pulldown',k17:'barbell bent over row',k18:'t bar row close grip',k19:'step in place',k20:'crossfit step up',k21:'barbell fly',k22:'dumbbell push press',k23:'jumping lunge',k24:'bulgarian split squat jump',k25:'dumbbell step up',k26:'cable biceps curl',k27:'alternating dumbbell curl',k28:'preacher curl machine',k29:'cable triceps pushdown',k30:'lying single arm dumbbell triceps extension',k31:'ez bar reverse grip pushdown',k32:'push up',k33:'bench dip',k34:'side plank',k35:'decline sit up',k36:'cable crunch',k37:'smith machine squat',k38:'leg press shoulder width',k39:'lying leg curl',k40:'glute bridge',k41:'plank',k42:'ab crunch machine'};
 function qOf(it){return 'آموزش '+String(it.n).replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim()+' بدنسازی'}
 function imgPanel(it){
-  var fr=FR[IMG[it.id]],h='';
+  var fk0=it.fig||IMG[it.id],fr=FR[fk0],h='';
   if(fr){
-    var lab=LAB[IMG[it.id]]||(fr.length>1?['شروع','پایان']:['حالت درست']);
+    var lab=LAB[fk0]||(fr.length>1?['شروع','پایان']:['حالت درست']);
     if(fr.length>1)h+='<div class="anim" aria-label="انیمیشن حرکت">'+figSVG(fr[0])+figSVG(fr[1])+'</div>';
     h+='<div class="imgs'+(fr.length<2?' one':'')+'">'+fr.map(function(f,i){return '<figure>'+figSVG(f)+'<figcaption>'+lab[i]+'</figcaption></figure>'}).join('')+'</div><p class="sub">تصویرها شماتیک‌اند و فقط حالت کلی حرکت را نشان می‌دهند. این بخش بدون اینترنت هم کار می‌کند.</p>';
   }else h+='<p class="sub">برای این حرکت شماتیک ندارم، از لینک‌های زیر استفاده کن.</p>';
-  var q=encodeURIComponent(qOf(it)),en=EN[it.id],g=encodeURIComponent(en?en+' exercise':qOf(it));
+  var q=encodeURIComponent(qOf(it)),en=it.en||EN[it.id],g=encodeURIComponent(en?en+' exercise':qOf(it));
   h+='<div class="lnks"><a class="link" target="_blank" rel="noopener" href="https://www.bing.com/images/search?q='+g+'&qft=%2Bfilterui%3Aphoto-animatedgif">گیف حرکت (اینترنت)</a><a class="link" target="_blank" rel="noopener" href="https://www.bing.com/images/search?q='+encodeURIComponent((en||String(it.n))+' machine gym equipment photo')+'">عکس واضح دستگاه (اینترنت)</a><a class="link" target="_blank" rel="noopener" href="https://www.aparat.com/search/'+q+'">ویدیوی آموزشی در آپارات</a><a class="link" target="_blank" rel="noopener" href="https://www.bing.com/images/search?q='+q+'">تصویرهای حرکت در بینگ</a></div><p class="sub">لینک‌ها به اینترنت نیاز دارند.</p>';
   return h;
 }
@@ -1720,6 +1859,7 @@ function vProfile(){
 function vSet(){
   var h='<h1>تنظیمات</h1>';
   h+='<div class="sec"><h3>نوع برنامه‌ی باشگاه</h3><div class="seg" role="group" aria-label="نوع برنامه"><button data-act="coach" data-v="1" aria-pressed="'+coachOn()+'">برنامه‌ی مربی من</button><button data-act="coach" data-v="0" aria-pressed="'+(!coachOn())+'">برنامه‌ی خودکار</button></div><p class="mut">هر روزی که «تمرین فوتبال»، «مسابقه» یا «استراحت» علامت بزنی باشگاه نیست و تمرینش به روز بعد می‌رود. اگر بیماری یا اتفاقی باعث شد برنامه جابه‌جا شود، روی هر روز می‌توانی برنامه‌اش را دستی عوض کنی.</p></div>';
+  h+='<div class="sec"><h3>روزهای برنامه شکم</h3><p class="mut">برنامه‌ی شکم ۷ روزه‌ی ویدیو در همین روزهای هفته می‌آید. روزی که انجام ندهی، همان تمرین برای روز بعدی می‌ماند.</p><div class="fld">'+WD.map(function(w,j){return '<button class="btn'+(absDays().indexOf(j)>=0?'':' ghost')+'" data-act="abday" data-i="'+j+'" aria-pressed="'+(absDays().indexOf(j)>=0)+'">'+w+'</button>'}).join('')+'</div></div>';
   if(coachOn()){
     var sl0=slots();
     h+='<div class="sec"><h3>روز هفته‌ی هر تمرین</h3>'+CSEQ.map(function(k,i){return '<label class="slot"><span>'+fa(esc(COACH[k].n))+'</span><select class="sel" data-act="slot" data-i="'+i+'">'+WD.map(function(w,j){return '<option value="'+j+'"'+(sl0[i]===j?' selected':'')+'>'+w+'</option>'}).join('')+'</select></label>'}).join('')+'<div class="fld"><button class="btn ghost" data-act="clearsess">پاک‌کردن همه‌ی جابه‌جایی‌های دستی</button></div></div>';
@@ -1935,6 +2075,9 @@ document.addEventListener('click',function(e){
     l2.href=URL.createObjectURL(bl);l2.download='football-gym-reminders.ics';document.body.appendChild(l2);l2.click();l2.remove();toast('فایل تقویم ساخته شد، بازش کن');
   }
   else if(a==='import'){document.getElementById('file').click()}
+  else if(a==='absgo'){absPlay(parseInt(el.dataset.n,10))}
+  else if(a==='abscd'){if(window.__tmrCd)window.__tmrCd(el.dataset.n,parseInt(el.dataset.s,10))}
+  else if(a==='abday'){var ad0=absDays().slice(),ix=parseInt(el.dataset.i,10),p0=ad0.indexOf(ix);if(p0>=0)ad0.splice(p0,1);else ad0.push(ix);ad0.sort();S.settings.abdays=ad0;flush();render();window.scrollTo(0,y)}
   else if(a==='img'){ui.open[el.dataset.id]=!ui.open[el.dataset.id];render();window.scrollTo(0,y)}
   else if(a==='rprev'){ui.rep=monthFirst(addDays(ui.rep,-1),cal());render()}
   else if(a==='rnext'){ui.rep=addDays(ui.rep,monthLen(ui.rep,cal()));render()}
@@ -1979,6 +2122,7 @@ document.addEventListener('change',function(e){
     if(t.value)ds2.sess=t.value;else delete ds2.sess;
     persist();render();window.scrollTo(0,yy);toast('برنامه‌ی این روز عوض شد');
   }
+  else if(t.dataset.act==='dabs'){var da=ensure(ui.sel),yy3=window.scrollY;if(t.value==='')delete da.abs;else da.abs=t.value;persist();render();window.scrollTo(0,yy3)}
   else if(t.dataset.act==='slot'){
     if(!S.settings.slots||S.settings.slots.length!==4)S.settings.slots=[0,1,3,4];
     S.settings.slots[parseInt(t.dataset.i,10)]=parseInt(t.value,10);
@@ -2049,6 +2193,8 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addE
     d.textContent=fx(fmt(T.mode==='cd'&&!T.run&&T.left?T.left:v));
     var pb=T.el.querySelector('[data-t="go"]');if(pb)pb.textContent=T.run?'توقف':'شروع';
   }
+  function cdStart(sec){T.mode='cd';T.last=sec*1000;T.left=T.last;T.end=Date.now()+T.last;T.run=true;T.el.querySelector('.tt').classList.remove('end');draw()}
+  window.__tmrCd=function(n,sec){open(n);cdStart(sec)};
   function open(n){
     if(!T.el){T.el=document.createElement('div');T.el.id='tmr';document.body.appendChild(T.el);
       T.el.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;var a=b.dataset.t;
@@ -2059,7 +2205,7 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addE
           else{var l=T.left||T.last||60000;T.end=Date.now()+l;T.run=true;T.el.querySelector('.tt').classList.remove('end')}
         }else if(a==='rs'){T.run=false;T.acc=0;T.left=0;T.el.querySelector('.tt').classList.remove('end');if(T.mode==='cd'){T.end=Date.now()+(T.last||60000);T.left=T.last||60000}}
         else if(a==='sw'){T.mode='sw';T.run=false;T.acc=0;T.left=0}
-        else if(/^cd/.test(a)){var sec=+a.slice(2);T.mode='cd';T.last=sec*1000;T.left=T.last;T.end=Date.now()+T.last;T.run=true;T.el.querySelector('.tt').classList.remove('end')}
+        else if(/^cd/.test(a)){cdStart(+a.slice(2))}
         draw();
       });
       T.iv=setInterval(draw,200);
